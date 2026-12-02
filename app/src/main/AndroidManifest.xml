@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+      只申请真正用到的权限。
+      原 App 申请了读取设备标识、查询全部已安装应用等与插件功能无关的权限，
+      这里不复制那份清单。
+    -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <!-- 扫码是可选能力，没有摄像头的设备仍可手动输入设备编码 -->
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+
+    <application
+        android:allowBackup="false"
+        android:icon="@drawable/ic_plugin"
+        android:label="@string/app_name"
+        android:theme="@style/WeilaiTheme">
+
+        <!--
+          meta-data 说明：以下三项是本插件**单方面声明**的元信息，
+          宿主的 AndroidPluginApkReader / PluginImporter **完全不读取**
+          （全仓 `android/` 下搜索 CARD_NAVIGATION / plugin.CATEGORY 零命中）。
+          宿主导入校验只看三件事：包名前缀、是否有导出的插件服务、
+          签名是否在白名单。保留这些 meta-data 只为将来宿主扩展时对接，
+          不代表当前存在分类、版本协商或卡片导航能力。
+        -->
+        <meta-data android:name="com.water.widget.plugin.CATEGORY" android:value="campus" />
+        <meta-data android:name="com.water.widget.plugin.PROTOCOL_VERSION" android:value="1" />
+        <meta-data android:name="com.water.widget.plugin.CARD_NAVIGATION" android:value="true" />
+
+        <activity
+            android:name=".WeilaiActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!--
+              登录深链 action 同样是**本插件自定义**的，宿主未使用。
+              保留给将来宿主需要直接跳到登录页时对接。
+            -->
+            <intent-filter>
+                <action android:name="com.water.widget.plugin.action.LOGIN" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!--
+          W03 扫码页。exported=false：只由本插件的 WeilaiActivity 拉起，
+          不对外开放，避免别的应用直接把相机界面顶到前台。
+        -->
+        <activity
+            android:name=".ScanActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <!--
+          W09 H5 收银台。exported=false，只接受本插件传入的 https 地址。
+        -->
+        <activity
+            android:name=".PayWebActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+
+        <service
+            android:name=".WeilaiPluginService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.water.widget.plugin.ACTION_PLUGIN" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>
