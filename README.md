@@ -19,3 +19,7 @@ macOS / Linux 可运行 `./gradlew :app:testDebugUnitTest :app:assembleDebug`。
 ## 许可证
 
 源码采用 MIT 许可证。详见 [LICENSE](LICENSE)。
+
+## Runtime V2 源码
+
+[v2/](v2/) 提供 短信登录、设备控制与充值 的 Runtime V2 插件源码，需要支持相应能力的 WaterWidget v43 或更新测试宿主。仓库中原有 Android APK 工程继续保留。源码需要使用 WaterWidget 的 V2 打包工具和发布者密钥生成签名 .wplug 包；更新现有插件须使用原发布者密钥。源码未包含 ui/sdk.js，打包时由宿主工具提供。设备、账号和支付相关功能需要在真实环境单独验收。
